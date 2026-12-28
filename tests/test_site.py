@@ -17,10 +17,12 @@ class SiteParser(HTMLParser):
         self.fragments = set()
         self.text_parts = []
         self.tags = set()
+        self.elements = []
 
     def handle_starttag(self, tag, attrs):
         self.tags.add(tag)
         attributes = dict(attrs)
+        self.elements.append((tag, attributes))
         if "id" in attributes:
             self.ids.add(attributes["id"])
         href = attributes.get("href", "")
@@ -60,14 +62,52 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("Kurierkontakt steckt bei den Klassikern", self.page.text)
         self.assertIn("VIP-Birne", self.page.text)
 
-    def test_contact_and_video_are_explicit_placeholders(self):
-        self.assertIn("@TELEGRAM-PLATZHALTER", self.page.text)
-        self.assertIn("AI-Slop-Clip folgt", self.page.text)
-        self.assertNotIn("video", self.page.tags)
+    def test_gif_is_displayed_with_alternative_text(self):
+        self.assertTrue(
+            any(
+                tag == "img"
+                and attributes.get("src")
+                == "data/Tanzende Brokkoli-Bananen in Neon-Nacht.gif"
+                and attributes.get("alt")
+                for tag, attributes in self.page.elements
+            )
+        )
 
-    def test_video_placeholder_has_no_play_affordance(self):
-        self.assertNotIn("▶", self.page.text)
-        self.assertNotIn("button", self.page.tags)
+    def test_local_and_youtube_video_players_are_embedded(self):
+        self.assertTrue(
+            any(
+                tag == "video" and "controls" in attributes
+                for tag, attributes in self.page.elements
+            )
+        )
+        self.assertTrue(
+            any(
+                tag == "source"
+                and attributes.get("src")
+                == "data/4c13af77-7f5d-40e2-b0a4-8cf31ac22e3d.mp4"
+                for tag, attributes in self.page.elements
+            )
+        )
+        self.assertTrue(
+            any(
+                tag == "iframe"
+                and attributes.get("src")
+                == "https://www.youtube-nocookie.com/embed/D41D6j6H-R4"
+                and attributes.get("title")
+                and "allowfullscreen" in attributes
+                for tag, attributes in self.page.elements
+            )
+        )
+
+    def test_contact_links_to_the_telegram_bot_and_clarifies_the_joke(self):
+        self.assertTrue(
+            any(
+                tag == "a"
+                and attributes.get("href") == "https://t.me/Bananenbjoern_bot"
+                for tag, attributes in self.page.elements
+            )
+        )
+        self.assertIn("nicht der echte Björn", self.page.text)
 
     def test_readme_documents_preview_and_github_pages(self):
         readme = README.read_text(encoding="utf-8") if README.is_file() else ""
