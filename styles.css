@@ -307,18 +307,26 @@ main {
   margin-bottom: 0;
 }
 
-.banana-gif {
+.offer-gif,
+.video-player {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.offer-gif {
   margin: 1rem 0 0;
 }
 
-.banana-gif img {
+.offer-gif img {
   display: block;
   width: 100%;
+  max-width: 100%;
+  height: auto;
   border: 3px solid var(--ink);
   border-radius: 0.55rem;
 }
 
-.banana-gif figcaption {
+.offer-gif figcaption {
   margin-top: 0.4rem;
   font-size: 0.85rem;
   font-weight: 700;
@@ -329,14 +337,6 @@ main {
   padding: 0.2rem 0.4rem;
   border: 1px dashed var(--ink);
   font-weight: 900;
-}
-
-.video-note {
-  margin: 1rem 0;
-  padding: 0.65rem 0.8rem;
-  border-left: 5px solid var(--yellow);
-  background: rgb(255 255 255 / 8%);
-  font-weight: 700;
 }
 
 .video-player {
@@ -351,6 +351,9 @@ main {
 .video-player iframe {
   display: block;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: auto;
   aspect-ratio: 16 / 9;
   border: 2px solid var(--cyan);
   background: #170329;

@@ -25,5 +25,5 @@ Die Projektseite ist anschließend unter `https://<owner>.github.io/test_pages/`
 
 - `index.html` enthält die Texte, Kategorien, Hinweise und Platzhalter.
 - `styles.css` enthält die Farben, WordArt-artigen Effekte und das responsive Layout.
-- `data/` enthält das Bananen-GIF und die lokale MP4 für die Videothek.
-- Die Videothek zeigt zusätzlich den YouTube-Clip im eingebetteten Player; der Kurierkontakt führt zum Telegram-Bot.
+- `data/` enthält drei GIFs und die lokale MP4 für die Seite.
+- Die Videothek zeigt außerdem einen eigenständigen YouTube-Clip; der Kurierkontakt führt zum Telegram-Kontakt.

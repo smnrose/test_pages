@@ -62,15 +62,19 @@ class SiteContractTests(unittest.TestCase):
         self.assertIn("Kurierkontakt steckt bei den Klassikern", self.page.text)
         self.assertIn("VIP-Birne", self.page.text)
 
-    def test_gif_is_displayed_with_alternative_text(self):
+    def test_all_three_gifs_are_displayed_with_alternative_text(self):
+        displayed_gifs = {
+            attributes.get("src")
+            for tag, attributes in self.page.elements
+            if tag == "img" and attributes.get("alt")
+        }
         self.assertTrue(
-            any(
-                tag == "img"
-                and attributes.get("src")
-                == "data/Tanzende Brokkoli-Bananen in Neon-Nacht.gif"
-                and attributes.get("alt")
-                for tag, attributes in self.page.elements
-            )
+            {
+                "data/Tanzende Brokkoli-Bananen in Neon-Nacht.gif",
+                "data/Hypnotische VIP-Birne im Neonwirbel.gif",
+                "data/Rasender Taxi-Rettich und Hypnose-Birne.gif",
+            }
+            <= displayed_gifs
         )
 
     def test_local_and_youtube_video_players_are_embedded(self):
@@ -98,8 +102,13 @@ class SiteContractTests(unittest.TestCase):
                 for tag, attributes in self.page.elements
             )
         )
+        self.assertIn("Lokaler MP4-Clip", self.page.text)
+        self.assertIn("Eigenständiger YouTube-Clip", self.page.text)
+        self.assertIn("Ob das wirklich Björn ist? Die Banane schweigt.", self.page.text)
+        self.assertNotIn("Faktencheck", self.page.text)
+        self.assertNotIn("Doppelgänger", self.page.text)
 
-    def test_contact_links_to_the_telegram_bot_and_clarifies_the_joke(self):
+    def test_contact_shows_the_requested_alias_without_bot_label(self):
         self.assertTrue(
             any(
                 tag == "a"
@@ -107,7 +116,8 @@ class SiteContractTests(unittest.TestCase):
                 for tag, attributes in self.page.elements
             )
         )
-        self.assertIn("nicht der echte Björn", self.page.text)
+        self.assertIn("@bananenbjoern", self.page.text)
+        self.assertNotIn("bot", self.page.text.lower())
 
     def test_readme_documents_preview_and_github_pages(self):
         readme = README.read_text(encoding="utf-8") if README.is_file() else ""
@@ -129,6 +139,16 @@ class StylesheetContractTests(unittest.TestCase):
     def test_stylesheet_has_a_narrow_single_column_layout(self):
         self.assertRegex(self.styles, r"@media\s*\(max-width:\s*\d+px\)")
         self.assertRegex(self.styles, r"grid-template-columns:\s*1fr")
+
+    def test_media_and_gif_elements_cannot_exceed_their_cards(self):
+        media_rules = (
+            r"(?s)\.offer-gif,\s*\.video-player\s*\{[^}]*max-width:\s*100%;",
+            r"(?s)\.offer-gif img\s*\{[^}]*max-width:\s*100%;",
+            r"(?s)\.video-player video,\s*\.video-player iframe\s*\{[^}]*max-width:\s*100%;",
+        )
+        for rule in media_rules:
+            with self.subTest(rule=rule):
+                self.assertRegex(self.styles, rule)
 
     def test_navigation_has_visible_keyboard_focus(self):
         self.assertRegex(self.styles, r":focus-visible\s*\{[^}]*outline\s*:")
