@@ -58,9 +58,17 @@ class SiteContractTests(unittest.TestCase):
             self.page.fragments <= {f"#{target}" for target in self.page.ids}
         )
 
-    def test_primary_clue_points_from_hero_to_vip_pear(self):
-        self.assertIn("Kurierkontakt steckt bei den Klassikern", self.page.text)
-        self.assertIn("VIP-Birne", self.page.text)
+    def test_hero_and_vip_pear_leave_the_courier_for_visitors_to_find(self):
+        self.assertIn(
+            "Im Obsttaxi hat jede Frucht ihre Geheimnisse.", self.page.text
+        )
+        self.assertIn(
+            "Sitzt ganz oben in der Obst-Hierarchie und genießt die Aussicht auf die ganze Schale.",
+            self.page.text,
+        )
+        self.assertNotIn("Kurierkontakt steckt bei den Klassikern", self.source)
+        self.assertNotIn("frag die VIP-Birne", self.source)
+        self.assertNotIn("Kurierkontakt wartet", self.source)
 
     def test_all_three_gifs_are_displayed_with_alternative_text(self):
         displayed_gifs = {
